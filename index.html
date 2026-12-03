@@ -37,6 +37,13 @@
     .word-chip:hover {
       transform: scale(1.04);
     }
+    .tip-box {
+      transition: transform 0.15s ease, background-color 0.2s ease, border-color 0.2s ease;
+      cursor: pointer;
+    }
+    .tip-box:active {
+      transform: scale(0.99);
+    }
   </style>
 </head>
 <body class="min-h-screen lg:h-screen lg:overflow-hidden flex flex-col">
@@ -127,14 +134,19 @@
           </div>
         </div>
 
-        <!-- Action / Promise Tip Box -->
-        <div id="tipBox" class="mt-4 p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-start gap-2.5">
+        <!-- Action / Promise Tip Box (tap to hear) -->
+        <button id="tipBox" type="button"
+                class="tip-box mt-4 w-full text-left p-3.5 rounded-2xl bg-emerald-50 hover:bg-emerald-100 border-2 border-emerald-200 flex items-start gap-2.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2">
           <span class="text-xl shrink-0" aria-hidden="true">🌟</span>
-          <div>
-            <p class="text-xs font-extrabold text-emerald-800">기억해요</p>
-            <p id="tipText" class="text-sm sm:text-base font-bold text-emerald-950 leading-snug"></p>
-          </div>
-        </div>
+          <span class="block flex-1 min-w-0">
+            <span class="flex items-baseline gap-1.5 text-xs font-extrabold text-emerald-800">
+              <span>기억해요</span>
+              <span aria-hidden="true">🔊</span>
+              <span class="ml-auto text-[11px] font-bold text-emerald-600">눌러서 듣기 👆</span>
+            </span>
+            <span id="tipText" class="block text-sm sm:text-base font-bold text-emerald-950 leading-snug"></span>
+          </span>
+        </button>
       </section>
 
     </div>
@@ -432,6 +444,7 @@
     const wordListEl = document.getElementById('wordList');
     const sentenceListEl = document.getElementById('sentenceList');
     const tipTextEl = document.getElementById('tipText');
+    const tipBoxEl = document.getElementById('tipBox');
     const prevBtn = document.getElementById('prevBtn');
     const nextBtn = document.getElementById('nextBtn');
     const pageDotsEl = document.getElementById('pageDots');
@@ -568,6 +581,12 @@
 
       window.speechSynthesis.cancel();
       nextUtter();
+    }
+
+    function speakTip() {
+      const book = BOOKS[state.bookIndex];
+      const page = book.pages[state.pageIndex];
+      speakText('기억해요. ' + page.tip, tipBoxEl);
     }
 
     function markBookCompletedIfLastPage() {
@@ -710,6 +729,7 @@
     prevBtn.addEventListener('click', goPrev);
     nextBtn.addEventListener('click', goNext);
     ttsPlayBtn.addEventListener('click', speakFullPage);
+    tipBoxEl.addEventListener('click', speakTip);
 
     ttsRateSelect.addEventListener('change', (e) => {
       state.rate = parseFloat(e.target.value);
