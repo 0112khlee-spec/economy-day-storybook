@@ -463,7 +463,10 @@
       toastTimer = setTimeout(() => toastEl.classList.add('opacity-0'), 2400);
     }
 
+    let speechToken = 0;
+
     function stopTTS() {
+      speechToken += 1;
       if ('speechSynthesis' in window) {
         window.speechSynthesis.cancel();
       }
@@ -504,6 +507,7 @@
         return;
       }
       stopTTS();
+      const token = speechToken;
       const utter = new SpeechSynthesisUtterance(text);
       utter.lang = 'ko-KR';
       utter.rate = state.rate;
@@ -515,11 +519,13 @@
       if (targetEl) targetEl.classList.add('speaking-highlight');
 
       utter.onend = () => {
+        if (token !== speechToken) return;
         state.isSpeaking = false;
         updateTTSButtonUI();
         clearHighlights();
       };
       utter.onerror = () => {
+        if (token !== speechToken) return;
         state.isSpeaking = false;
         updateTTSButtonUI();
         clearHighlights();
@@ -551,6 +557,7 @@
       updateTTSButtonUI();
 
       function nextUtter() {
+        if (token !== speechToken) return;
         if (!state.isSpeaking || idx >= queue.length) {
           state.isSpeaking = false;
           updateTTSButtonUI();
@@ -568,10 +575,12 @@
         if (koVoice) utter.voice = koVoice;
 
         utter.onend = () => {
+          if (token !== speechToken) return;
           idx += 1;
           nextUtter();
         };
         utter.onerror = () => {
+          if (token !== speechToken) return;
           state.isSpeaking = false;
           updateTTSButtonUI();
           clearHighlights();
@@ -580,6 +589,7 @@
       }
 
       window.speechSynthesis.cancel();
+      const token = ++speechToken;
       nextUtter();
     }
 
